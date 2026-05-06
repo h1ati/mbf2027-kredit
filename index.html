@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBF 2027 Kredit Nyilvántartó</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --primary:#1a3a5c;--primary-l:#2a5298;--accent:#d4a017;
+  --ok:#28a745;--err:#dc3545;--warn:#ffc107;
+  --bg:#f0f4f8;--card:#fff;--text:#1a2332;--muted:#6c757d;--border:#dee2e6
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.page{display:none}.page.active{display:block}
+#pg-setup{display:none!important}#pg-setup[data-show]{display:none}#pg-setup[data-show].active{display:block!important}
+
+/* Header */
+.hdr{background:linear-gradient(135deg,var(--primary),var(--primary-l));color:#fff;padding:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.hdr-inner{display:flex;justify-content:space-between;align-items:center}
+.hdr h1{font-size:1.3rem;font-weight:700}.hdr .sub{font-size:.8rem;opacity:.75}
+.hdr-nav{display:flex;gap:10px;align-items:center}
+.hdr-user{font-size:.85rem;opacity:.9}
+
+/* Container & Cards */
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.card{background:var(--card);border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);padding:26px;margin-bottom:20px}
+.card-title{font-size:1rem;font-weight:700;color:var(--primary);margin-bottom:18px;padding-bottom:10px;border-bottom:2px solid var(--accent)}
+
+/* Forms */
+.fg{margin-bottom:16px}
+.fg label{display:block;font-size:.85rem;font-weight:600;margin-bottom:5px}
+.fg input,.fg select,.fg textarea{width:100%;padding:9px 13px;border:1px solid var(--border);border-radius:8px;font-size:.9rem;font-family:inherit;transition:border-color .2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--primary-l);box-shadow:0 0 0 3px rgba(42,82,152,.1)}
+.fg .hint{font-size:.75rem;color:var(--muted);margin-top:3px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border:none;border-radius:8px;font-size:.9rem;font-weight:500;cursor:pointer;transition:all .2s}
+.btn-p{background:var(--primary-l);color:#fff}.btn-p:hover{background:var(--primary)}
+.btn-ok{background:var(--ok);color:#fff}.btn-ok:hover{filter:brightness(.9)}
+.btn-err{background:var(--err);color:#fff}.btn-err:hover{filter:brightness(.9)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text)}.btn-ghost:hover{background:var(--bg)}
+.btn-sm{padding:5px 11px;font-size:.8rem}
+.btn-lg{width:100%;justify-content:center;padding:12px;font-size:.95rem}
+.btn-wh{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff}.btn-wh:hover{background:rgba(255,255,255,.1)}
+
+/* Alerts */
+.alert{padding:11px 14px;border-radius:8px;margin-bottom:14px;font-size:.875rem}
+.alert-ok{background:#d4edda;color:#155724;border:1px solid #c3e6cb}
+.alert-err{background:#f8d7da;color:#721c24;border:1px solid #f5c6cb}
+.alert-warn{background:#fff3cd;color:#856404;border:1px solid #ffeeba}
+.alert-info{background:#d1ecf1;color:#0c5460;border:1px solid #bee5eb}
+
+/* Auth page */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a3a5c,#2a5298);padding:20px}
+.auth-box{background:#fff;border-radius:16px;padding:38px;width:100%;max-width:430px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.auth-logo{text-align:center;margin-bottom:24px}
+.auth-logo .ico{width:60px;height:60px;background:linear-gradient(135deg,#1a3a5c,#2a5298);border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:1.8rem;margin-bottom:10px}
+.auth-logo h2{font-size:1.3rem;color:var(--primary)}.auth-logo p{font-size:.8rem;color:var(--muted)}
+.tabs{display:flex;background:var(--bg);border-radius:8px;padding:3px;margin-bottom:20px}
+.tab{flex:1;padding:7px;text-align:center;border-radius:6px;cursor:pointer;font-size:.875rem;font-weight:500;color:var(--muted);transition:all .2s}
+.tab.on{background:#fff;color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+
+/* Pending page */
+.pend-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:20px}
+.pend-box{background:#fff;border-radius:16px;padding:44px;text-align:center;max-width:460px;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+.pend-ico{font-size:3.5rem;margin-bottom:14px}
+
+/* Dashboard */
+.dash{padding:22px 0}
+.dgrid{display:grid;grid-template-columns:240px 1fr;gap:22px}
+.nav-menu{list-style:none}
+.nav-item{margin-bottom:3px}
+.nav-lnk{display:flex;align-items:center;gap:9px;padding:9px 13px;border-radius:8px;color:var(--text);cursor:pointer;font-size:.875rem;transition:all .2s;user-select:none}
+.nav-lnk:hover,.nav-lnk.on{background:var(--primary);color:#fff}
+.nav-ico{width:18px;text-align:center}
+
+/* Sidebar credit */
+.side-credits{text-align:center;padding:18px}
+.side-num{font-size:2.2rem;font-weight:700;color:var(--primary)}
+.side-lbl{font-size:.75rem;color:var(--muted);margin-top:3px}
+.prog{height:7px;background:#e9ecef;border-radius:4px;overflow:hidden;margin-top:8px}
+.prog-bar{height:100%;border-radius:4px;transition:width .3s}
+
+/* Big credit display */
+.cred-big{text-align:center;padding:28px;background:linear-gradient(135deg,var(--primary),var(--primary-l));border-radius:14px;color:#fff;margin-bottom:20px}
+.cred-num{font-size:3.5rem;font-weight:700}
+.cred-sub{font-size:.9rem;opacity:.75}
+.cred-badge{display:inline-block;margin-top:10px;padding:6px 18px;border-radius:18px;font-size:1rem;font-weight:600}
+.cb-ok{background:rgba(40,167,69,.3);border:1px solid rgba(40,167,69,.5)}
+.cb-fail{background:rgba(220,53,69,.3);border:1px solid rgba(220,53,69,.5)}
+.cb-pend{background:rgba(255,193,7,.3);border:1px solid rgba(255,193,7,.5)}
+
+/* Activity form */
+.act-section{margin-bottom:18px}
+.act-sec-title{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;background:var(--bg);padding:5px 9px;border-radius:6px;margin-bottom:10px}
+.act-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #f0f0f0}
+.act-lbl{font-size:.875rem}.act-pts{font-size:.75rem;color:var(--muted)}
+.num-in{width:78px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;text-align:center;font-size:.9rem}
+.num-in:focus{outline:none;border-color:var(--primary-l)}
+.chk{width:18px;height:18px;cursor:pointer;accent-color:var(--primary-l)}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th{background:var(--primary);color:#fff;padding:9px 11px;text-align:left;font-weight:500;white-space:nowrap}
+td{padding:9px 11px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+tr:hover td{background:#f8f9fa}
+
+/* Badges */
+.badge{display:inline-block;padding:2px 9px;border-radius:18px;font-size:.75rem;font-weight:600;white-space:nowrap}
+.b-ok{background:#d4edda;color:#155724}
+.b-err{background:#f8d7da;color:#721c24}
+.b-warn{background:#fff3cd;color:#856404}
+.b-sec{background:#e9ecef;color:#495057}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px;margin-bottom:20px}
+.stat{background:#fff;border-radius:10px;padding:18px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.stat-n{font-size:1.8rem;font-weight:700;color:var(--primary)}
+.stat-l{font-size:.75rem;color:var(--muted);margin-top:3px}
+
+/* Modal */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center}
+.overlay.on{display:flex}
+.modal{background:#fff;border-radius:14px;padding:26px;max-width:580px;width:90%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-title{font-size:1rem;font-weight:700;color:var(--primary)}
+.modal-x{background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--muted);line-height:1}
+
+/* Preview box */
+.preview-box{background:var(--bg);border-radius:10px;padding:14px;margin:14px 0;display:flex;justify-content:space-between;align-items:center}
+.preview-n{font-size:1.4rem;font-weight:700;color:var(--primary)}
+
+/* Empty */
+.empty{text-align:center;padding:36px;color:var(--muted)}
+.empty-ico{font-size:2.8rem;margin-bottom:10px}
+
+/* Loading */
+.loading-row{padding:24px;text-align:center;color:var(--muted);font-size:.9rem}
+
+/* Setup wizard */
+.setup-wrap{min-height:100vh;background:linear-gradient(135deg,#1a3a5c,#2a5298);padding:30px 20px;display:flex;justify-content:center}
+.setup-box{background:#fff;border-radius:16px;width:100%;max-width:760px;padding:0;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3);align-self:flex-start}
+.setup-head{background:linear-gradient(135deg,var(--primary),var(--primary-l));color:#fff;padding:28px 32px}
+.setup-head h2{font-size:1.4rem;margin-bottom:4px}
+.setup-head p{opacity:.8;font-size:.875rem}
+.setup-body{padding:28px 32px}
+.step{display:flex;gap:16px;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.step:last-of-type{border-bottom:none}
+.step-num{width:34px;height:34px;background:var(--primary-l);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;flex-shrink:0;margin-top:2px}
+.step-body h4{font-size:.95rem;font-weight:700;color:var(--primary);margin-bottom:6px}
+.step-body p{font-size:.85rem;color:var(--muted);margin-bottom:8px}
+.step-body a{color:var(--primary-l);text-decoration:none;font-weight:600}
+.step-body a:hover{text-decoration:underline}
+.code-block{background:#1e1e2e;color:#cdd6f4;border-radius:8px;padding:14px;font-family:'Courier New',monospace;font-size:.78rem;line-height:1.6;overflow-x:auto;position:relative;margin-top:8px}
+.copy-btn{position:absolute;top:8px;right:8px;padding:4px 10px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:6px;font-size:.75rem;cursor:pointer}
+.copy-btn:hover{background:rgba(255,255,255,.25)}
+.optional-section{background:#f8f9fa;border:1px solid var(--border);border-radius:10px;padding:18px;margin-top:16px}
+.optional-section h4{font-size:.9rem;font-weight:700;color:var(--primary);margin-bottom:4px}
+.optional-section p{font-size:.82rem;color:var(--muted);margin-bottom:12px}
+
+/* Spinner */
+.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.global-loader{display:none;position:fixed;inset:0;background:rgba(255,255,255,.75);z-index:5000;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.global-loader.on{display:flex}
+.global-loader .spin{width:36px;height:36px;border:3px solid rgba(42,82,152,.2);border-top-color:var(--primary-l)}
+.global-loader p{color:var(--primary);font-weight:500}
+
+/* Publication cards */
+.pub-card{border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;background:#fafbfc}
+.pub-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.pub-card-title{font-size:.875rem;font-weight:600;color:var(--primary)}
+.file-area{display:block;border:2px dashed var(--border);border-radius:8px;padding:10px 14px;text-align:center;font-size:.8rem;color:var(--muted);cursor:pointer;transition:border-color .2s;margin-top:5px}
+.file-area:hover{border-color:var(--primary-l);color:var(--primary)}
+.file-area input[type=file]{display:none}
+.file-st{font-size:.78rem;margin-top:5px;padding:4px 8px;border-radius:6px}
+.file-st.ok{color:var(--ok);background:#d4edda}
+.file-st.err{color:#721c24;background:#f8d7da}
+.pub-link-disp{font-size:.8rem;color:var(--primary-l);text-decoration:none;margin-right:8px}
+.pub-link-disp:hover{text-decoration:underline}
+.g-counter{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:8px 12px;background:var(--bg);border-radius:8px;font-size:.875rem}
+
+/* Responsive */
+@media(max-width:768px){
+  .dgrid{grid-template-columns:1fr}
+  .frow{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .setup-body{padding:20px}
+}
+
+/* Utils */
+.mt1{margin-top:8px}.mt2{margin-top:16px}.mt3{margin-top:24px}
+.mb2{margin-bottom:16px}
+.tc{text-align:center}
+.df{display:flex}.jb{justify-content:space-between}.ac{align-items:center}.g1{gap:8px}
+.dn{display:none}
+small{font-size:.8rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="app-loading" style="position:fixed;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;gap:12px">
+  <img src="http://www.mbf.hu/wp-content/uploads/2017/12/mbf_logo.png" alt="MBF" style="max-width:160px">
+  <div style="color:#666;font-size:.9rem">Betöltés...</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     GLOBAL LOADER
+══════════════════════════════════════════ -->
+<div class="global-loader" id="gloader">
+  <div class="spin"></div>
+  <p id="gloader-msg">Betöltés...</p>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: SETUP WIZARD
+══════════════════════════════════════════ -->
+<div id="pg-setup" class="page">
+<div class="setup-wrap">
+<div class="setup-box">
+  <div class="setup-head">
+    <h2>🛡️ MBF 2027 Kredit — Első beállítás</h2>
+    <p>Kövesd az alábbi lépéseket az alkalmazás Firebase-hez való csatlakoztatásához.</p>
+  </div>
+  <div class="setup-body">
+    <div id="setup-alert"></div>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h4>Firebase projekt létrehozása</h4>
+        <p>Nyisd meg a Firebase Console-t és hozz létre egy új projektet.</p>
+        <a href="https://console.firebase.google.com" target="_blank">→ Megnyitás: console.firebase.google.com</a>
+        <p class="mt1">Kattints az <strong>„Add project"</strong> gombra, adj nevet a projektnek (pl. <em>MBF2027Kredit</em>), majd kattints a <strong>„Create project"</strong> gombra.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h4>Email/jelszó bejelentkezés engedélyezése</h4>
+        <p>A projekt létrehozása után: <strong>Authentication → Sign-in method → Email/Password → Enable → Save</strong></p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h4>Firestore adatbázis létrehozása</h4>
+        <p><strong>Firestore Database → Create database → Start in production mode → Válaszd: europe-west1 → Done</strong></p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h4>Firebase Storage engedélyezése (fájlfeltöltéshez)</h4>
+        <p>Ha szeretnéd, hogy a tagok PDF-et vagy fotót töltsenek fel a publikációikhoz: <strong>Storage → Get started → Production mode → europe-west1 → Done</strong></p>
+        <p class="mt1">Ezután a Storage <strong>Rules</strong> fülén cseréld le a szabályokat:</p>
+        <div class="code-block mt1" id="storage-rules-block">rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /publications/{userId}/{allPaths=**} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
+<button class="copy-btn" onclick="copyCode('storage-rules-block',this)">Másolás</button></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <h4>Firestore biztonsági szabályok beállítása</h4>
+        <p>Firestore Database → <strong>Rules</strong> fülre kattints, töröld a meglévő tartalmat, majd másold be az alábbit:</p>
+        <div class="code-block" id="rules-block">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, write: if request.auth != null;
+    }
+    match /activities/{actId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
+<button class="copy-btn" onclick="copyCode('rules-block',this)">Másolás</button></div>
+        <p class="mt1">Kattints a <strong>„Publish"</strong> gombra a szabályok érvényesítéséhez. Ha már közzétetted a szabályokat korábban, <strong>frissítsd</strong> őket ezzel az új verzióval, majd publikáld újra — a „Mentési hiba: Missing or insufficient permissions" hibaüzenet általában erre utal.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-body">
+        <h4>Webalkalmazás hozzáadása és konfiguráció másolása</h4>
+        <p>Project Overview → <strong>„&lt;/&gt;"</strong> (Web app) gomb → adj nevet (pl. <em>MBF Web</em>) → <strong>Register app</strong>. Ezután megjelenik a <code>firebaseConfig</code> objektum — másold be az alábbi mezőbe:</p>
+        <div class="fg mt1">
+          <label>Firebase konfiguráció (az egész kódblokk beilleszthető) *</label>
+          <textarea id="fb-config" rows="8" placeholder="const firebaseConfig = {
+  apiKey: &quot;...&quot;,
+  authDomain: &quot;...&quot;,
+  projectId: &quot;...&quot;,
+  storageBucket: &quot;...&quot;,
+  messagingSenderId: &quot;...&quot;,
+  appId: &quot;...&quot;
+};"></textarea>
+        </div>
+        <div class="fg">
+          <label>Admin email cím *</label>
+          <input type="email" id="setup-admin-email" value="attila.kalcso@mbf.hu" placeholder="admin@szervezet.hu">
+          <div class="hint">Ezzel az email címmel regisztrálva automatikusan admin jogosultságot kapsz.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Optional: EmailJS for notifications -->
+    <div class="optional-section">
+      <h4>📧 Email értesítők (opcionális, de ajánlott)</h4>
+      <p>Ha szeretnél emailt kapni új regisztrációs igényekről, regisztrálj az <a href="https://www.emailjs.com" target="_blank">EmailJS.com</a> oldalon (ingyenes, 200 email/hó). Ezután: <strong>Email Services → Add New Service → Gmail</strong>, majd <strong>Email Templates → Create New Template</strong>. A sablon tartalma szabadon formázható, a következő változók érhetők el: <code>{{nev}}</code>, <code>{{email}}</code>, <code>{{szervezet}}</code>.</p>
+      <div class="frow">
+        <div class="fg">
+          <label>EmailJS Service ID</label>
+          <input type="text" id="ejs-service" placeholder="service_xxxxxxx">
+        </div>
+        <div class="fg">
+          <label>EmailJS Template ID</label>
+          <input type="text" id="ejs-template" placeholder="template_xxxxxxx">
+        </div>
+      </div>
+      <div class="fg">
+        <label>EmailJS Public Key</label>
+        <input type="text" id="ejs-pubkey" placeholder="xxxxxxxxxxxxxxxxxxx">
+      </div>
+      <div class="fg">
+        <label>Értesítő email cím (ahova az értesítő megy)</label>
+        <input type="email" id="ejs-to" value="attila.kalcso@mbf.hu">
+      </div>
+    </div>
+
+    <div class="mt3" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <button class="btn btn-p btn-lg" onclick="saveSetup()">
+        ▶ Indítás ebben a böngészőben
+      </button>
+      <button class="btn btn-lg" style="background:#24292e;color:#fff" onclick="downloadConfigured()">
+        ⬇ Letöltés GitHub / hosting-ra
+      </button>
+    </div>
+
+    <div class="mt2 alert alert-info" style="font-size:.82rem">
+      <strong>GitHub Pages-hez:</strong> Kattints a „Letöltés" gombra — egy konfigurált <code>index.html</code> fájlt kapsz, amit feltölthetsz a GitHub repódba. A felhasználóknak nem kell beállítást elvégezniük.
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: AUTH
+══════════════════════════════════════════ -->
+<div id="pg-auth" class="page">
+<div class="auth-wrap">
+<div class="auth-box">
+  <div class="auth-logo">
+    <img src="http://www.mbf.hu/wp-content/uploads/2017/12/mbf_logo.png" alt="MBF logo" style="max-width:180px;margin-bottom:10px">
+    <h2>MBF Kredit 2027</h2>
+    <p>Magyar Biztonsági Fórum Egyesület</p>
+  </div>
+
+  <div class="tabs">
+    <div class="tab on" id="tab-btn-login" onclick="switchTab('login')">Bejelentkezés</div>
+    <div class="tab" id="tab-btn-reg" onclick="switchTab('reg')">Regisztráció</div>
+  </div>
+
+  <!-- Login -->
+  <div id="tab-login">
+    <div id="login-alert"></div>
+    <div class="fg"><label>Email cím</label>
+      <input type="email" id="lin-email" placeholder="pelda@email.hu" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="fg"><label>Jelszó</label>
+      <input type="password" id="lin-pw" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn btn-p btn-lg" id="login-btn" onclick="doLogin()">Bejelentkezés</button>
+  </div>
+
+  <!-- Register -->
+  <div id="tab-reg" class="dn">
+    <div id="reg-alert"></div>
+    <div class="frow">
+      <div class="fg"><label>Vezetéknév *</label><input type="text" id="r-last" placeholder="Kovács"></div>
+      <div class="fg"><label>Keresztnév *</label><input type="text" id="r-first" placeholder="János"></div>
+    </div>
+    <div class="fg"><label>Email cím *</label><input type="email" id="r-email" placeholder="pelda@email.hu"></div>
+    <div class="fg"><label>Jelszó * <span style="font-weight:400;color:var(--muted)">(min. 6 karakter)</span></label>
+      <input type="password" id="r-pw" placeholder="••••••••">
+    </div>
+    <div class="fg"><label>Jelszó megerősítése *</label><input type="password" id="r-pw2" placeholder="••••••••"></div>
+    <div class="fg"><label>Szervezet / Munkahely</label><input type="text" id="r-org" placeholder="pl. ABC Kft."></div>
+    <button class="btn btn-p btn-lg" id="reg-btn" onclick="doRegister()">Regisztráció</button>
+    <p class="tc mt2" style="font-size:.75rem;color:var(--muted)">A regisztrációt az adminisztrátor hagyja jóvá.</p>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: PENDING
+══════════════════════════════════════════ -->
+<div id="pg-pend" class="page">
+<div class="pend-wrap">
+<div class="pend-box">
+  <div class="pend-ico">⏳</div>
+  <h2 style="color:var(--primary);margin-bottom:10px">Jóváhagyásra vár</h2>
+  <p style="color:var(--muted);margin-bottom:20px">A regisztrációd rögzítve lett. Az adminisztrátor jóváhagyása után tudsz bejelentkezni és adatokat rögzíteni.</p>
+  <p style="font-size:.82rem;color:var(--muted);margin-bottom:22px">Ha kérdésed van, vedd fel a kapcsolatot az adminisztrátorral.</p>
+  <button class="btn btn-ghost" onclick="doLogout()">← Vissza a bejelentkezéshez</button>
+</div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: USER DASHBOARD
+══════════════════════════════════════════ -->
+<div id="pg-user" class="page">
+
+<div class="hdr">
+  <div class="wrap">
+    <div class="hdr-inner">
+      <div style="display:flex;align-items:center;gap:12px"><img src="http://www.mbf.hu/wp-content/uploads/2017/12/mbf_logo.png" alt="MBF logo" style="height:40px"><div><h1>MBF Kredit 2027</h1><div class="sub">Aktivitás nyilvántartó</div></div></div>
+      <div class="hdr-nav">
+        <span class="hdr-user" id="u-hdr-name"></span>
+        <button class="btn btn-wh btn-sm" onclick="doLogout()">Kijelentkezés</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap dash">
+<div class="dgrid">
+  <!-- Sidebar -->
+  <div>
+    <div class="card" style="padding:12px">
+      <ul class="nav-menu">
+        <li class="nav-item"><div class="nav-lnk on" id="unl-dash" onclick="uSection('dash',this)"><span class="nav-ico">📊</span> Összesítő</div></li>
+        <li class="nav-item"><div class="nav-lnk" id="unl-act" onclick="uSection('act',this)"><span class="nav-ico">✏️</span> Aktivitások rögzítése</div></li>
+      </ul>
+    </div>
+    <div class="card side-credits">
+      <div class="side-num" id="side-num">0</div>
+      <div class="side-lbl">kredit pont (2027)</div>
+      <div class="prog"><div class="prog-bar" id="side-bar" style="width:0%"></div></div>
+      <div style="font-size:.72rem;color:var(--muted);margin-top:4px">Minimum: 10 kredit</div>
+      <div class="mt2" id="side-badge"></div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div>
+    <div id="us-dash">
+      <div class="cred-big">
+        <div class="cred-num" id="u-big-num">0</div>
+        <div class="cred-sub">kredit pont — 2027-es év</div>
+        <div class="cred-badge" id="u-big-badge" style="display:none"></div>
+        <button class="btn btn-p mt2" onclick="uSection('act',document.getElementById('unl-act'))">✏️ Adatok rögzítése</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Aktivitások összesítése</div>
+        <div id="u-summ"><div class="loading-row">Betöltés...</div></div>
+      </div>
+    </div>
+
+    <div id="us-act" class="dn">
+      <div class="card">
+        <div class="card-title">Aktivitások rögzítése — 2027</div>
+        <div id="act-alert"></div>
+
+        <div class="act-section">
+          <div class="act-sec-title">Kötelező előfeltételek</div>
+          <!-- E: Kötelező adatszolgáltatás -->
+          <div class="act-row">
+            <div><div class="act-lbl">Kötelező éves adatszolgáltatás</div><div class="act-pts">Kötelező előfeltétel (nem pontoz)</div></div>
+            <input type="checkbox" class="chk" id="ae" onchange="liveCalc()">
+          </div>
+          <!-- F: Kötelező publikáció + link + fájl -->
+          <div style="padding:10px 0;border-bottom:1px solid #f0f0f0">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div><div class="act-lbl">Kötelező publikáció</div><div class="act-pts">Kötelező előfeltétel (nem pontoz)</div></div>
+              <input type="checkbox" class="chk" id="af" onchange="liveCalc()" style="margin-top:3px">
+            </div>
+            <div style="margin-top:10px;padding-left:2px">
+              <div class="fg">
+                <label style="font-size:.8rem;font-weight:600">Weboldal link (opcionális)</label>
+                <input type="url" id="af-link" placeholder="https://...">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- G: További publikációk — dinamikus lista -->
+        <div class="act-section">
+          <div class="act-sec-title">Publikációk</div>
+          <div id="g-pubs"></div>
+          <button class="btn btn-ghost btn-sm" onclick="addPub()" style="margin-top:6px">+ Publikáció hozzáadása <span style="color:var(--muted);font-size:.8rem">(2 kredit)</span></button>
+          <div class="g-counter">
+            <span style="color:var(--muted)">Publikációk száma → kredit:</span>
+            <span><span id="g-count">0</span> db × 2 = <strong id="g-cred" style="color:var(--primary)">0</strong> kredit</span>
+          </div>
+        </div>
+
+        <div class="act-section">
+          <div class="act-sec-title">Részvétel és tisztségek</div>
+          <div class="act-row">
+            <div><div class="act-lbl">Közgyűlésen részvétel</div><div class="act-pts">1 kredit / közgyűlés</div></div>
+            <input type="number" class="num-in" id="ah" min="0" max="20" value="0" onchange="liveCalc()">
+          </div>
+          <div class="act-row">
+            <div><div class="act-lbl">Tisztségviselői pozíció (elnök / titkár / bizottsági elnökök)</div><div class="act-pts">4 kredit (ha igen)</div></div>
+            <input type="checkbox" class="chk" id="ai" onchange="liveCalc()">
+          </div>
+          <div class="act-row">
+            <div><div class="act-lbl">Bizottsági tagságok száma</div><div class="act-pts">3 kredit / bizottság</div></div>
+            <input type="number" class="num-in" id="aj" min="0" max="20" value="0" onchange="liveCalc()">
+          </div>
+        </div>
+
+        <div class="act-section">
+          <div class="act-sec-title">Munkacsoportok</div>
+          <div class="act-lbl" style="margin-bottom:6px">Munkacsoport részvétel <span class="act-pts">2 kredit / munkacsoport</span></div>
+          <div id="k-wgs"></div>
+          <button class="btn btn-ghost btn-sm" onclick="addWg('k')" style="margin-top:6px">+ Munkacsoport megnevezése <span style="color:var(--muted);font-size:.8rem">(2 kredit)</span></button>
+          <div class="g-counter">
+            <span style="color:var(--muted)">Munkacsoportok száma → kredit:</span>
+            <span><span id="k-count">0</span> db × 2 = <strong id="k-cred" style="color:var(--primary)">0</strong> kredit</span>
+          </div>
+          <div class="act-lbl" style="margin-top:16px;margin-bottom:6px">Munkacsoport koordinálás <span class="act-pts">3 kredit / munkacsoport</span></div>
+          <div id="l-wgs"></div>
+          <button class="btn btn-ghost btn-sm" onclick="addWg('l')" style="margin-top:6px">+ Munkacsoport megnevezése <span style="color:var(--muted);font-size:.8rem">(3 kredit)</span></button>
+          <div class="g-counter">
+            <span style="color:var(--muted)">Koordinált munkacsoportok száma → kredit:</span>
+            <span><span id="l-count">0</span> db × 3 = <strong id="l-cred" style="color:var(--primary)">0</strong> kredit</span>
+          </div>
+        </div>
+
+        <div class="act-section">
+          <div class="act-sec-title">SECUSzerda</div>
+          <div class="act-lbl" style="margin-bottom:6px">SECUSzerda téma vezető <span class="act-pts">2 kredit / téma</span></div>
+          <div id="m-wgs"></div>
+          <button class="btn btn-ghost btn-sm" onclick="addWg('m')" style="margin-top:6px">+ Téma hozzáadása <span style="color:var(--muted);font-size:.8rem">(2 kredit)</span></button>
+          <div class="g-counter">
+            <span style="color:var(--muted)">Témák száma → kredit:</span>
+            <span><span id="m-count">0</span> db × 2 = <strong id="m-cred" style="color:var(--primary)">0</strong> kredit</span>
+          </div>
+          <div class="act-row">
+            <div><div class="act-lbl">SECUSzerda rendezvényen részvétel</div><div class="act-pts">1 kredit / alkalom (max. 2 kredit / év)</div></div>
+            <input type="number" class="num-in" id="an" min="0" max="2" value="0" onchange="liveCalc()">
+          </div>
+        </div>
+
+        <div class="act-section">
+          <div class="act-sec-title">Konferenciák</div>
+          <div class="act-row">
+            <div><div class="act-lbl">MBF Konferencián részvétel</div><div class="act-pts">2 kredit (ha részt vett)</div></div>
+            <input type="checkbox" class="chk" id="ao" onchange="liveCalc()">
+          </div>
+          <div class="act-row">
+            <div><div class="act-lbl">MBF Konferencián előadás</div><div class="act-pts">4 kredit (ha előadott)</div></div>
+            <input type="checkbox" class="chk" id="ap" onchange="liveCalc()">
+          </div>
+          <div class="act-lbl" style="margin-bottom:6px">Más szakmai konferencián előadás <span class="act-pts">3 kredit / előadás</span></div>
+          <div id="q-wgs"></div>
+          <button class="btn btn-ghost btn-sm" onclick="addWg('q')" style="margin-top:6px">+ Konferencia megnevezése <span style="color:var(--muted);font-size:.8rem">(3 kredit)</span></button>
+          <div class="g-counter">
+            <span style="color:var(--muted)">Előadások száma → kredit:</span>
+            <span><span id="q-count">0</span> db × 3 = <strong id="q-cred" style="color:var(--primary)">0</strong> kredit</span>
+          </div>
+          <div class="act-lbl" style="margin-top:16px;margin-bottom:6px">Más konferencián részvétel (jelentéssel) <span class="act-pts">2 kredit / alkalom</span></div>
+          <div id="r-wgs"></div>
+          <button class="btn btn-ghost btn-sm" onclick="addWg('r')" style="margin-top:6px">+ Konferencia megnevezése <span style="color:var(--muted);font-size:.8rem">(2 kredit)</span></button>
+          <div class="g-counter">
+            <span style="color:var(--muted)">Részvételek száma → kredit:</span>
+            <span><span id="r-count">0</span> db × 2 = <strong id="r-cred" style="color:var(--primary)">0</strong> kredit</span>
+          </div>
+        </div>
+
+        <div class="act-section">
+          <div class="act-sec-title">Egyéb aktivitások</div>
+          <div class="act-row">
+            <div><div class="act-lbl">Egyéni vállalások</div><div class="act-pts">1–2 kredit / vállalás — add meg a szerzett kreditpontok összegét</div></div>
+            <input type="number" class="num-in" id="as" min="0" max="40" value="0" onchange="liveCalc()">
+            <textarea id="as-names" rows="2" style="width:100%;margin-top:6px;padding:6px 8px;border:1px solid #ddd;border-radius:6px;font-size:0.9em;resize:vertical;" placeholder="Itt nevezheted meg az egyéni vállalásaidat..."></textarea>
+          </div>
+          <div class="act-lbl" style="margin-top:16px;margin-bottom:6px">CSR tevékenység MBF nevében <span class="act-pts">2 kredit / esemény</span></div>
+          <div id="t-wgs"></div>
+          <button class="btn btn-ghost btn-sm" onclick="addWg('t')" style="margin-top:6px">+ Tevékenység megnevezése <span style="color:var(--muted);font-size:.8rem">(2 kredit)</span></button>
+          <div class="g-counter">
+            <span style="color:var(--muted)">CSR tevékenységek száma → kredit:</span>
+            <span><span id="t-count">0</span> db × 2 = <strong id="t-cred" style="color:var(--primary)">0</strong> kredit</span>
+          </div>
+        </div>
+
+        <div class="fg mt2">
+          <label>Megjegyzés (opcionális)</label>
+          <textarea id="a-notes" rows="3" placeholder="Esetleges megjegyzés az aktivitásokhoz..."></textarea>
+        </div>
+
+        <div class="preview-box">
+          <div>
+            <div style="font-weight:600;font-size:.9rem">Számított kredit összeg</div>
+            <div style="font-size:.75rem;color:var(--muted)">Minimum 10 kredit szükséges</div>
+          </div>
+          <div class="preview-n" id="prev-n">0</div>
+        </div>
+
+        <div class="df g1">
+          <button class="btn btn-p" id="save-btn" onclick="saveActs()">💾 Mentés</button>
+          <button class="btn btn-ghost" onclick="resetForm()">↺ Visszaállítás</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="us-hist" class="dn">
+      <div class="card">
+        <div class="card-title">Rögzített aktivitások</div>
+        <div id="u-hist"><div class="loading-row">Betöltés...</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: ADMIN DASHBOARD
+══════════════════════════════════════════ -->
+<div id="pg-admin" class="page">
+
+<div class="hdr">
+  <div class="wrap">
+    <div class="hdr-inner">
+      <div style="display:flex;align-items:center;gap:12px"><img src="http://www.mbf.hu/wp-content/uploads/2017/12/mbf_logo.png" alt="MBF logo" style="height:40px"><div><h1>MBF Kredit 2027 — Admin</h1><div class="sub">Adminisztrációs felület</div></div></div>
+      <div class="hdr-nav">
+        <span class="hdr-user">Adminisztrátor</span>
+        <button class="btn btn-wh btn-sm" onclick="doLogout()">Kijelentkezés</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap dash">
+<div class="dgrid">
+  <div>
+    <div class="card" style="padding:12px">
+      <ul class="nav-menu">
+        <li class="nav-item"><div class="nav-lnk on" onclick="aSection('overview',this)"><span class="nav-ico">📊</span> Áttekintés</div></li>
+        <li class="nav-item"><div class="nav-lnk" onclick="aSection('pend',this)"><span class="nav-ico">⏳</span> Jóváhagyás <span id="pend-cnt" class="badge b-warn" style="margin-left:4px"></span></div></li>
+        <li class="nav-item"><div class="nav-lnk" onclick="aSection('members',this)"><span class="nav-ico">👥</span> Tagok</div></li>
+        <li class="nav-item"><div class="nav-lnk" onclick="aSection('alladmin',this)"><span class="nav-ico">📋</span> Összes aktivitás</div></li>
+        <li class="nav-item"><div class="nav-lnk" onclick="aSection('results',this)"><span class="nav-ico">🏆</span> Eredmények</div></li>
+        <li class="nav-item"><div class="nav-lnk" onclick="aSection('cfg',this)"><span class="nav-ico">⚙️</span> Beállítások</div></li>
+      </ul>
+    </div>
+  </div>
+
+  <div>
+    <div id="as-overview">
+      <div class="stats" id="a-stats"><div class="loading-row" style="grid-column:1/-1">Betöltés...</div></div>
+      <div class="card"><div class="card-title">Kredit eloszlás</div><div id="a-chart"></div></div>
+    </div>
+    <div id="as-pend" class="dn">
+      <div class="card"><div class="card-title">Jóváhagyásra váró regisztrációk</div><div id="a-pend-list"></div></div>
+    </div>
+    <div id="as-members" class="dn">
+      <div class="card"><div class="card-title">Tagok kezelése</div><div id="a-members-list"></div></div>
+    </div>
+    <div id="as-alladmin" class="dn">
+      <div class="card"><div class="card-title">Összes rögzített aktivitás (2027)</div><div id="a-all-list"></div></div>
+    </div>
+    <div id="as-results" class="dn">
+      <div class="card"><div class="card-title">2027-es év eredményei</div><div id="a-res-list"></div></div>
+    </div>
+    <div id="as-cfg" class="dn">
+      <div class="card">
+        <div class="card-title">Email értesítő beállítása</div>
+        <div id="cfg-alert"></div>
+        <p style="font-size:.875rem;color:var(--muted);margin-bottom:16px">Ha módosítani szeretnéd az EmailJS beállításokat, add meg az adatokat újra. Ha üresen hagyod, a jelenlegi beállítás marad.</p>
+        <div class="frow">
+          <div class="fg"><label>EmailJS Service ID</label><input type="text" id="cfg-ejs-service" placeholder="service_xxxxxxx"></div>
+          <div class="fg"><label>EmailJS Template ID</label><input type="text" id="cfg-ejs-template" placeholder="template_xxxxxxx"></div>
+        </div>
+        <div class="fg"><label>EmailJS Public Key</label><input type="text" id="cfg-ejs-pubkey" placeholder="xxxxxxxxxxxxxxxxxxx"></div>
+        <div class="fg"><label>Értesítő email cím</label><input type="email" id="cfg-ejs-to" placeholder="admin@email.hu"></div>
+        <button class="btn btn-p" onclick="saveCfg()">Mentés</button>
+        <hr style="margin:24px 0;border:none;border-top:1px solid var(--border)">
+        <div class="card-title" style="margin-top:0">Firebase konfiguráció visszaállítása</div>
+        <p style="font-size:.875rem;color:var(--muted);margin-bottom:14px">Ha más Firebase projektre szeretnél átváltani, töröld a jelenlegi konfigurációt.</p>
+        <button class="btn btn-err btn-sm" onclick="resetConfig()">Konfiguráció törlése és újrabeállítás</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="mod-detail">
+<div class="modal">
+  <div class="modal-hdr">
+    <div class="modal-title" id="mod-name">Tag adatai</div>
+    <button class="modal-x" onclick="closeModal()">×</button>
+  </div>
+  <div id="mod-body"></div>
+</div>
+</div>
+
+<!-- Firebase & EmailJS SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<script>
+'use strict';
+
+// ═══════════════════════════════════════════════════════
+//  BEÁGYAZOTT KONFIGURÁCIÓ (GitHub Pages / hosting)
+//  Ha ezeket kitöltöd, a beállítási varázsló nem jelenik meg.
+//  A varázsló "Letöltés" gombja automatikusan kitölti ezeket.
+// ═══════════════════════════════════════════════════════
+const EMBEDDED_CONFIG = null;
+const EMBEDDED_ADMIN_EMAIL = null;
+
+// ═══════════════════════════════════════════════════════
+//  GLOBALS
+// ═══════════════════════════════════════════════════════
+let auth, db;
+let currentUser = null;
+let _rejectedFlag = false;
+let pubCounter = 0;
+
+const LS = {
+  get:    k     => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set:    (k,v) => localStorage.setItem(k, JSON.stringify(v)),
+  remove: k     => localStorage.removeItem(k),
+};
+
+// ═══════════════════════════════════════════════════════
+//  SETUP
+// ═══════════════════════════════════════════════════════
+function copyCode(blockId, btn) {
+  const el = document.getElementById(blockId);
+  const text = el.innerText.replace('Másolás', '').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Másolva';
+    setTimeout(() => btn.textContent = 'Másolás', 2000);
+  });
+}
+
+function parseFirebaseConfig(text) {
+  text = text.trim();
+  // Try direct JSON
+  try { const c = JSON.parse(text); if (c.apiKey) return c; } catch {}
+  // Try extracting object from JS code
+  const m = text.match(/\{[^{}]*apiKey[^{}]*\}/s);
+  if (m) {
+    try {
+      const j = m[0]
+        .replace(/\/\/[^\n]*/g, '')
+        .replace(/,(\s*[}\]])/g, '$1')
+        .replace(/([{,]\s*)([a-zA-Z_]\w*)\s*:/g, '$1"$2":')
+        .replace(/'/g, '"');
+      const c = JSON.parse(j);
+      if (c.apiKey) return c;
+    } catch {}
+  }
+  throw new Error('Érvénytelen konfiguráció');
+}
+
+function downloadConfigured() {
+  const al = document.getElementById('setup-alert');
+  al.innerHTML = '';
+  const cfgText    = document.getElementById('fb-config').value;
+  const adminEmail = document.getElementById('setup-admin-email').value.trim().toLowerCase();
+  const ejsService  = document.getElementById('ejs-service').value.trim();
+  const ejsTemplate = document.getElementById('ejs-template').value.trim();
+  const ejsPubkey   = document.getElementById('ejs-pubkey').value.trim();
+  const ejsTo       = document.getElementById('ejs-to').value.trim();
+
+  if (!cfgText)    { al.innerHTML = errHtml('Kérjük, add meg a Firebase konfigurációt!'); return; }
+  if (!adminEmail) { al.innerHTML = errHtml('Kérjük, add meg az admin email címét!'); return; }
+  let config;
+  try { config = parseFirebaseConfig(cfgText); }
+  catch(e) { al.innerHTML = errHtml('Érvénytelen Firebase konfiguráció!'); return; }
+
+  // Grab the current HTML and replace the embedded config placeholders
+  let html = document.documentElement.outerHTML;
+  html = html.replace(
+    'const EMBEDDED_CONFIG = null;',
+    `const EMBEDDED_CONFIG = ${JSON.stringify(config, null, 2)};`
+  );
+  html = html.replace(
+    "const EMBEDDED_ADMIN_EMAIL = '';",
+    `const EMBEDDED_ADMIN_EMAIL = '${adminEmail}';`
+  );
+
+  // Embed EmailJS config too if provided
+  if (ejsService && ejsTemplate && ejsPubkey) {
+    const ejsObj = JSON.stringify({ service: ejsService, template: ejsTemplate, pubkey: ejsPubkey, to: ejsTo || adminEmail });
+    html = html.replace(
+      "const ejs = LS.get('mbf27_ejs') || {};",
+      `const ejs = ${ejsObj};`
+    );
+  }
+
+  const blob = new Blob(['<!DOCTYPE html>\n' + html], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'index.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+
+  al.innerHTML = '<div class="alert alert-ok">✓ Letöltés elindítva! Töltsd fel ezt az <code>index.html</code> fájlt a GitHub repódba.</div>';
+}
+
+async function saveSetup() {
+  const al = document.getElementById('setup-alert');
+  al.innerHTML = '';
+  const cfgText    = document.getElementById('fb-config').value;
+  const adminEmail = document.getElementById('setup-admin-email').value.trim().toLowerCase();
+  const ejsService  = document.getElementById('ejs-service').value.trim();
+  const ejsTemplate = document.getElementById('ejs-template').value.trim();
+  const ejsPubkey   = document.getElementById('ejs-pubkey').value.trim();
+  const ejsTo       = document.getElementById('ejs-to').value.trim();
+
+  if (!cfgText)   { al.innerHTML = errHtml('Kérjük, add meg a Firebase konfigurációt!'); return; }
+  if (!adminEmail){ al.innerHTML = errHtml('Kérjük, add meg az admin email címét!'); return; }
+
+  let config;
+  try { config = parseFirebaseConfig(cfgText); }
+  catch(e) { al.innerHTML = errHtml('Érvénytelen Firebase konfiguráció. Másold be a teljes firebaseConfig objektumot!'); return; }
+
+  // Save EmailJS if provided
+  if (ejsService && ejsTemplate && ejsPubkey) {
+    LS.set('mbf27_ejs', { service: ejsService, template: ejsTemplate, pubkey: ejsPubkey, to: ejsTo || adminEmail });
+    emailjs.init(ejsPubkey);
+  }
+  LS.set('mbf27_fbcfg', config);
+  LS.set('mbf27_admin_email', adminEmail);
+
+  try {
+    initFB(config);
+    showPg('auth');
+  } catch(e) {
+    LS.remove('mbf27_fbcfg');
+    al.innerHTML = errHtml('Firebase inicializálási hiba: ' + e.message);
+  }
+}
+
+function initFB(config) {
+  if (!firebase.apps.length) {
+    firebase.initializeApp(config);
+  }
+  auth = firebase.auth();
+  db   = firebase.firestore();
+  // Init EmailJS if configured
+  const ejs = LS.get('mbf27_ejs');
+  if (ejs && ejs.pubkey) emailjs.init(ejs.pubkey);
+
+  setupAuthListener();
+}
+
+function setupAuthListener() {
+  auth.onAuthStateChanged(async fbUser => {
+    if (!fbUser) {
+      currentUser = null;
+      if (_rejectedFlag) {
+        _rejectedFlag = false;
+        showPg('auth');
+        document.getElementById('login-alert').innerHTML =
+          errHtml('A regisztrációdat elutasították. Vedd fel a kapcsolatot az adminisztrátorral.');
+      } else {
+        showPg('auth');
+      }
+      return;
+    }
+
+    setLoading(true, 'Adatok betöltése...');
+    try {
+      const snap = await db.collection('users').doc(fbUser.uid).get();
+      if (!snap.exists) { await auth.signOut(); return; }
+      currentUser = { id: fbUser.uid, ...snap.data() };
+
+      if (currentUser.status === 'pending') {
+        showPg('pend');
+      } else if (currentUser.status === 'rejected') {
+        _rejectedFlag = true;
+        await auth.signOut();
+      } else if (currentUser.role === 'admin') {
+        showPg('admin');
+        renderAdmin();
+      } else if (currentUser.status === 'approved') {
+        showPg('user');
+        renderUser();
+      }
+    } catch(e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  });
+}
+
+function resetConfig() {
+  if (!confirm('Biztosan törlöd a Firebase konfigurációt? Az alkalmazás újraindításra kerül.')) return;
+  LS.remove('mbf27_fbcfg');
+  LS.remove('mbf27_admin_email');
+  location.reload();
+}
+
+// ═══════════════════════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════════════════════
+function switchTab(t) {
+  document.getElementById('tab-btn-login').classList.toggle('on', t === 'login');
+  document.getElementById('tab-btn-reg').classList.toggle('on', t === 'reg');
+  document.getElementById('tab-login').classList.toggle('dn', t !== 'login');
+  document.getElementById('tab-reg').classList.toggle('dn', t !== 'reg');
+}
+
+async function doLogin() {
+  const email = v('lin-email').trim().toLowerCase();
+  const pw    = v('lin-pw');
+  const al    = document.getElementById('login-alert');
+  if (!email || !pw) { al.innerHTML = errHtml('Kérjük, töltsd ki az összes mezőt!'); return; }
+  setBtn('login-btn', true, 'Bejelentkezés...');
+  try {
+    await auth.signInWithEmailAndPassword(email, pw);
+  } catch(e) {
+    al.innerHTML = errHtml(fbErr(e));
+    setBtn('login-btn', false, 'Bejelentkezés');
+  }
+}
+
+async function doRegister() {
+  const last  = v('r-last').trim();
+  const first = v('r-first').trim();
+  const email = v('r-email').trim().toLowerCase();
+  const pw    = v('r-pw');
+  const pw2   = v('r-pw2');
+  const org   = v('r-org').trim();
+  const al    = document.getElementById('reg-alert');
+
+  if (!last || !first || !email || !pw) { al.innerHTML = errHtml('Kérjük, töltsd ki a kötelező mezőket!'); return; }
+  if (pw.length < 6)   { al.innerHTML = errHtml('A jelszónak legalább 6 karakter hosszúnak kell lennie!'); return; }
+  if (pw !== pw2)       { al.innerHTML = errHtml('A két jelszó nem egyezik!'); return; }
+  if (!/\S+@\S+\.\S+/.test(email)) { al.innerHTML = errHtml('Érvénytelen email cím!'); return; }
+
+  const adminEmail = LS.get('mbf27_admin_email') || '';
+  const role   = email === adminEmail ? 'admin' : 'user';
+  const status = role === 'admin' ? 'approved' : 'pending';
+
+  setBtn('reg-btn', true, 'Regisztráció...');
+  try {
+    const cred = await auth.createUserWithEmailAndPassword(email, pw);
+    await db.collection('users').doc(cred.user.uid).set({
+      last, first, email, role, status, org,
+      reg: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    // Send email notification if user (not admin)
+    if (role !== 'admin') sendRegNotification({ last, first, email, org });
+    // Auth state listener will handle routing
+  } catch(e) {
+    al.innerHTML = errHtml(fbErr(e));
+    setBtn('reg-btn', false, 'Regisztráció');
+  }
+}
+
+async function doLogout() {
+  setLoading(true, 'Kijelentkezés...');
+  try { await auth.signOut(); } finally { setLoading(false); }
+}
+
+// ═══════════════════════════════════════════════════════
+//  EMAIL NOTIFICATIONS
+// ═══════════════════════════════════════════════════════
+async function sendRegNotification(user) {
+  const ejs = LS.get('mbf27_ejs');
+  if (!ejs || !ejs.service || !ejs.template) return;
+  try {
+    await emailjs.send(ejs.service, ejs.template, {
+      to_email:   ejs.to || 'attila.kalcso@mbf.hu',
+      nev:        `${user.last} ${user.first}`,
+      email:      user.email,
+      szervezet:  user.org || '—',
+      datum:      new Date().toLocaleString('hu-HU'),
+    });
+  } catch(e) {
+    console.warn('EmailJS hiba:', e);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  PAGE ROUTING
+// ═══════════════════════════════════════════════════════
+function showPg(p) {
+  document.getElementById('app-loading').style.display = 'none';
+  if (p === 'setup') document.getElementById('pg-setup').setAttribute('data-show', '');
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.getElementById('pg-' + p).classList.add('active');
+}
+
+function uSection(s, el) {
+  ['dash','act','hist'].forEach(x => {
+    document.getElementById('us-' + x).classList.toggle('dn', x !== s);
+    const navEl = document.getElementById('unl-' + x);
+    if (navEl) navEl.classList.toggle('on', x === s);
+  });
+  if (s === 'act')  loadActForm();
+  if (s === 'hist') renderUserHist();
+  if (s === 'dash') renderUserDash();
+}
+
+function aSection(s, el) {
+  ['overview','pend','members','alladmin','results','cfg'].forEach(x =>
+    document.getElementById('as-' + x).classList.toggle('dn', x !== s)
+  );
+  document.querySelectorAll('#pg-admin .nav-lnk').forEach(l => l.classList.remove('on'));
+  el.classList.add('on');
+  if (s === 'overview')  renderAOverview();
+  if (s === 'pend')      renderAPend();
+  if (s === 'members')   renderAMembers();
+  if (s === 'alladmin')  renderAAll();
+  if (s === 'results')   renderAResults();
+  if (s === 'cfg')       loadCfgForm();
+}
+
+// ═══════════════════════════════════════════════════════
+//  CREDIT CALC
+// ═══════════════════════════════════════════════════════
+function calcCredits(a) {
+  return ((a.g||0) * 2) + (a.h||0) + (a.i ? 4 : 0) + ((a.j||0) * 3) +
+         ((a.k||0) * 2) + ((a.l||0) * 3) + ((a.m||0) * 2) + Math.min(a.n||0, 2) +
+         (a.o ? 2 : 0) + (a.p ? 4 : 0) + ((a.q||0) * 3) + ((a.r||0) * 2) +
+         (a.s||0) + ((a.t||0) * 2);
+}
+
+function isPass(a) {
+  return a && a.e && a.f && (a.total || calcCredits(a)) >= 10;
+}
+
+// ── Publication management ────────────────────────────
+function addPub(data = {}) {
+  pubCounter++;
+  const id = 'gpub_' + pubCounter;
+  const n  = document.querySelectorAll('#g-pubs .pub-card').length + 1;
+  document.getElementById('g-pubs').insertAdjacentHTML('beforeend', `
+    <div class="pub-card" id="${id}">
+      <div class="pub-card-head">
+        <span class="pub-card-title">Publikáció #${n}</span>
+        <button class="btn btn-err btn-sm" onclick="removePub('${id}')">× Törlés</button>
+      </div>
+      <div class="fg" style="margin-bottom:8px">
+        <label style="font-size:.8rem;font-weight:600">Cím (opcionális)</label>
+        <input type="text" class="pub-title" placeholder="Publikáció címe..." value="${esc(data.title||'')}">
+      </div>
+      <div class="fg">
+        <label style="font-size:.8rem;font-weight:600">Weboldal link (opcionális)</label>
+        <input type="url" class="pub-link" placeholder="https://..." value="${esc(data.link||'')}">
+      </div>
+    </div>`);
+  updateGCount();
+  liveCalc();
+}
+
+function removePub(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+  // renumber
+  document.querySelectorAll('#g-pubs .pub-card .pub-card-title').forEach((el,i) => {
+    el.textContent = `Publikáció #${i+1}`;
+  });
+  updateGCount();
+  liveCalc();
+}
+
+function updateGCount() {
+  const n = document.querySelectorAll('#g-pubs .pub-card').length;
+  document.getElementById('g-count').textContent = n;
+  document.getElementById('g-cred').textContent  = n * 2;
+}
+
+let wgCounter = 0;
+const WG_CFG = {
+  k: { credits: 2, label: 'Részvétel',   placeholder: 'Munkacsoport megnevezése' },
+  l: { credits: 3, label: 'Koordinálás', placeholder: 'Munkacsoport megnevezése' },
+  m: { credits: 2, label: 'Téma',        placeholder: 'Téma megnevezése' },
+  q: { credits: 3, label: 'Előadás',     placeholder: 'Konferencia megnevezése' },
+  r: { credits: 2, label: 'Részvétel',   placeholder: 'Konferencia megnevezése' },
+  t: { credits: 2, label: 'CSR',         placeholder: 'Tevékenység megnevezése' },
+};
+
+function addWg(type, data = {}) {
+  wgCounter++;
+  const cfg = WG_CFG[type];
+  const id  = 'wg_' + type + '_' + wgCounter;
+  const n   = document.querySelectorAll('#' + type + '-wgs .pub-card').length + 1;
+  document.getElementById(type + '-wgs').insertAdjacentHTML('beforeend', `
+    <div class="pub-card" id="${id}">
+      <div class="pub-card-head">
+        <span class="pub-card-title">${cfg.label} #${n}</span>
+        <button class="btn btn-err btn-sm" onclick="removeWg('${id}','${type}')">× Törlés</button>
+      </div>
+      <input type="text" class="wg-name" style="width:100%;padding:6px 8px;border:1px solid #ddd;border-radius:6px;font-size:0.9em"
+             placeholder="${cfg.placeholder}" value="${esc(data.name||'')}">
+    </div>
+  `);
+  updateWgCount(type);
+}
+
+function removeWg(id, type) {
+  document.getElementById(id).remove();
+  const label = WG_CFG[type].label;
+  document.querySelectorAll('#' + type + '-wgs .pub-card .pub-card-title').forEach((el,i) => {
+    el.textContent = label + ' #' + (i + 1);
+  });
+  updateWgCount(type);
+}
+
+function updateWgCount(type) {
+  const cfg = WG_CFG[type];
+  const n   = document.querySelectorAll('#' + type + '-wgs .pub-card').length;
+  document.getElementById(type + '-count').textContent = n;
+  document.getElementById(type + '-cred').textContent  = n * cfg.credits;
+  liveCalc();
+}
+
+function getWgs(type) {
+  const result = [];
+  document.querySelectorAll('#' + type + '-wgs .pub-card').forEach(card => {
+    result.push({ name: card.querySelector('.wg-name')?.value.trim() || '' });
+  });
+  return result;
+}
+
+function getGPubs() {
+  const pubs = [];
+  document.querySelectorAll('#g-pubs .pub-card').forEach(card => {
+    pubs.push({
+      _id:      card.id,
+      title:    card.querySelector('.pub-title')?.value || '',
+      link:     card.querySelector('.pub-link')?.value  || '',
+    });
+  });
+  return pubs;
+}
+
+
+// ── Form helpers ──────────────────────────────────────
+function getForm() {
+  const gPubs = getGPubs();
+  return {
+    e: chk('ae'),
+    f: chk('af'),
+    f_link: document.getElementById('af-link').value.trim(),
+    g: gPubs.length,
+    g_pubs: gPubs,
+    h: num('ah'), i: chk('ai'), j: num('aj'),
+    k: getWgs('k').length, k_wgs: getWgs('k'), l: getWgs('l').length, l_wgs: getWgs('l'), m: getWgs('m').length, m_wgs: getWgs('m'), n: num('an'),
+    o: chk('ao'), p: chk('ap'), q: getWgs('q').length, q_wgs: getWgs('q'), r: getWgs('r').length, r_wgs: getWgs('r'),
+    s: num('as'), s_names: v('as-names'), t: getWgs('t').length, t_wgs: getWgs('t'),
+    notes: v('a-notes')
+  };
+}
+
+function liveCalc() {
+  const form = getForm();
+  form.g = document.querySelectorAll('#g-pubs .pub-card').length;
+  form.k = document.querySelectorAll('#k-wgs .pub-card').length;
+  form.l = document.querySelectorAll('#l-wgs .pub-card').length;
+  form.m = document.querySelectorAll('#m-wgs .pub-card').length;
+  form.q = document.querySelectorAll('#q-wgs .pub-card').length;
+  form.r = document.querySelectorAll('#r-wgs .pub-card').length;
+  form.t = document.querySelectorAll('#t-wgs .pub-card').length;
+  document.getElementById('prev-n').textContent = calcCredits(form);
+}
+
+async function loadActForm() {
+  const rec = await getUserActivity(currentUser.id);
+  // Clear pub state
+  document.getElementById('g-pubs').innerHTML = '';
+  pubCounter = 0;
+
+  if (rec) {
+    setChk('ae',rec.e); setChk('af',rec.f);
+    document.getElementById('af-link').value = rec.f_link || '';
+    // G pubs
+    (rec.g_pubs || []).forEach(p => addPub(p));
+    setNum('ah',rec.h); setChk('ai',rec.i); setNum('aj',rec.j);
+    (rec.k_wgs || Array(rec.k||0).fill({})).forEach(w => addWg('k', w));
+    (rec.l_wgs || Array(rec.l||0).fill({})).forEach(w => addWg('l', w));
+    (rec.m_wgs || Array(rec.m||0).fill({})).forEach(w => addWg('m', w));
+    setNum('am',rec.m); setNum('an',rec.n);
+    setChk('ao',rec.o); setChk('ap',rec.p);
+    (rec.q_wgs || Array(rec.q||0).fill({})).forEach(w => addWg('q', w));
+    (rec.r_wgs || Array(rec.r||0).fill({})).forEach(w => addWg('r', w));
+    setNum('as',rec.s); document.getElementById('as-names').value = rec.s_names || '';
+    (rec.t_wgs || Array(rec.t||0).fill({})).forEach(w => addWg('t', w));
+    document.getElementById('a-notes').value = rec.notes || '';
+  } else {
+    resetForm();
+  }
+  updateGCount();
+  liveCalc();
+}
+
+function resetForm() {
+  ['ae','af','ai','ao','ap'].forEach(id => setChk(id, false));
+  ['ah','aj','an','as'].forEach(id => setNum(id, 0));
+  document.getElementById('af-link').value = '';
+  document.getElementById('g-pubs').innerHTML = '';
+  pubCounter = 0;
+  ['k','l','m','q','r','t'].forEach(x => { document.getElementById(x + '-wgs').innerHTML = ''; });
+  document.getElementById('as-names').value = '';
+  document.getElementById('a-notes').value = '';
+  updateGCount();
+  liveCalc();
+}
+
+function pruneEmpty() {
+  ['k','l','m','q','r','t'].forEach(type => {
+    document.querySelectorAll('#' + type + '-wgs .pub-card').forEach(card => {
+      if (!card.querySelector('.wg-name')?.value.trim()) card.remove();
+    });
+    const label = WG_CFG[type].label;
+    document.querySelectorAll('#' + type + '-wgs .pub-card .pub-card-title').forEach((el,i) => {
+      el.textContent = label + ' #' + (i + 1);
+    });
+    const cfg = WG_CFG[type];
+    const n = document.querySelectorAll('#' + type + '-wgs .pub-card').length;
+    document.getElementById(type + '-count').textContent = n;
+    document.getElementById(type + '-cred').textContent  = n * cfg.credits;
+  });
+  document.querySelectorAll('#g-pubs .pub-card').forEach(card => {
+    const title = card.querySelector('.pub-title')?.value.trim();
+    const link  = card.querySelector('.pub-link')?.value.trim();
+    if (!title && !link) card.remove();
+  });
+  document.querySelectorAll('#g-pubs .pub-card .pub-card-title').forEach((el,i) => {
+    el.textContent = 'Publikáció #' + (i + 1);
+  });
+  updateGCount();
+  liveCalc();
+}
+
+async function saveActs() {
+  setBtn('save-btn', true, 'Mentés...');
+  try {
+    pruneEmpty();
+    const form = getForm();
+
+    form.g_pubs.forEach(pub => delete pub._id);
+
+    const tot   = calcCredits(form);
+    const docId = `${currentUser.id}_2027`;
+    const now   = firebase.firestore.FieldValue.serverTimestamp();
+    const data  = { uid: currentUser.id, year: 2027, ...form, total: tot, updated: now };
+    await db.collection('activities').doc(docId).set(data, { merge: true });
+    updateSideBar(tot, data);
+    document.getElementById('act-alert').innerHTML =
+      `<div class="alert alert-ok">✓ Sikeresen mentve! Összesen: <strong>${tot} kredit</strong></div>`;
+    setTimeout(() => { document.getElementById('act-alert').innerHTML = ''; }, 4000);
+  } catch(e) {
+    document.getElementById('act-alert').innerHTML = errHtml('Mentési hiba: ' + e.message);
+  } finally {
+    setBtn('save-btn', false, '💾 Mentés');
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  USER RENDER
+// ═══════════════════════════════════════════════════════
+async function renderUser() {
+  document.getElementById('u-hdr-name').textContent = `${currentUser.last} ${currentUser.first}`;
+  renderUserDash();
+}
+
+async function getUserActivity(uid) {
+  const snap = await db.collection('activities').doc(`${uid}_2027`).get();
+  return snap.exists ? { id: snap.id, ...snap.data() } : null;
+}
+
+function updateSideBar(total, rec) {
+  const tot = total !== undefined ? total : 0;
+  const pass = rec ? isPass(rec) : false;
+  const pct = Math.min(100, (tot / 10) * 100);
+  document.getElementById('side-num').textContent = tot;
+  const bar = document.getElementById('side-bar');
+  bar.style.width      = pct + '%';
+  bar.style.background = pass ? 'var(--ok)' : tot >= 5 ? 'var(--warn)' : 'var(--err)';
+  document.getElementById('side-badge').innerHTML =
+    pass ? badge('✓ Megfelelő','b-ok') : badge('✗ Nem megfelelő','b-err');
+}
+
+async function renderUserDash() {
+  const rec = await getUserActivity(currentUser.id);
+  const tot = rec ? rec.total : 0;
+  document.getElementById('u-big-num').textContent = tot;
+  updateSideBar(tot, rec);
+  const b = document.getElementById('u-big-badge');
+  if (!rec) {
+    b.style.display = 'none';
+    document.getElementById('u-summ').innerHTML =
+      `<div class="empty"><div class="empty-ico">📝</div><p>Még nem rögzítettél aktivitásokat.</p></div>`;
+  } else if (isPass(rec)) {
+    b.textContent = '✓ Megfelelő — Teljesítette a minimumkövetelményt'; b.className = 'cred-badge cb-ok'; b.style.display = '';
+    document.getElementById('u-summ').innerHTML = actTable(rec) + saveInfo(rec);
+  } else {
+    const missing = [];
+    if (!rec.e) missing.push('kötelező adatszolgáltatás hiányzik');
+    if (!rec.f) missing.push('kötelező publikáció hiányzik');
+    if (tot < 10) missing.push(`még ${10 - tot} kredit hiányzik`);
+    b.textContent = `✗ Nem megfelelő — ${missing.join(', ')}`; b.className = 'cred-badge cb-fail'; b.style.display = '';
+    document.getElementById('u-summ').innerHTML = actTable(rec) + saveInfo(rec);
+  }
+}
+
+async function renderUserHist() {
+  const rec = await getUserActivity(currentUser.id);
+  const el  = document.getElementById('u-hist');
+  if (!rec) {
+    el.innerHTML = `<div class="empty"><div class="empty-ico">📋</div><p>Még nincs rögzített adat.</p></div>`;
+  } else {
+    el.innerHTML = actTable(rec) + saveInfo(rec) +
+      `<button class="btn btn-ghost btn-sm mt2" onclick="uSection('act',document.getElementById('unl-act'))">✏️ Szerkesztés</button>`;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  ADMIN RENDER
+// ═══════════════════════════════════════════════════════
+async function renderAdmin() {
+  renderAOverview();
+  const snap = await db.collection('users').where('status','==','pending').get();
+  const n = snap.size;
+  document.getElementById('pend-cnt').textContent = n > 0 ? n : '';
+}
+
+async function renderAOverview() {
+  document.getElementById('a-stats').innerHTML = `<div class="loading-row" style="grid-column:1/-1">Betöltés...</div>`;
+  const [usersSnap, actsSnap] = await Promise.all([
+    db.collection('users').where('role','==','user').get(),
+    db.collection('activities').where('year','==',2027).get()
+  ]);
+  const users = usersSnap.docs.map(d => ({id:d.id,...d.data()}));
+  const acts  = actsSnap.docs.map(d => ({id:d.id,...d.data()}));
+  const appr  = users.filter(u => u.status === 'approved');
+  const pend  = users.filter(u => u.status === 'pending');
+  const pass  = acts.filter(a => isPass(a));
+  const fail  = acts.filter(a => !isPass(a));
+  const nodat = appr.filter(u => !acts.find(a => a.uid === u.id));
+
+  document.getElementById('a-stats').innerHTML = `
+    <div class="stat"><div class="stat-n">${appr.length}</div><div class="stat-l">Jóváhagyott tag</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--warn)">${pend.length}</div><div class="stat-l">Jóváhagyásra vár</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--ok)">${pass.length}</div><div class="stat-l">Megfelelő</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--err)">${fail.length}</div><div class="stat-l">Nem megfelelő</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--muted)">${nodat.length}</div><div class="stat-l">Nem rögzített</div></div>
+  `;
+
+  const buckets = {};
+  acts.forEach(a => { buckets[a.total] = (buckets[a.total]||0)+1; });
+  const entries = Object.entries(buckets).sort((x,y)=>+x[0]-+y[0]);
+  const maxV = Math.max(...Object.values(buckets),1);
+  let ch = '<div style="display:flex;gap:6px;align-items:flex-end;height:110px;padding:0 4px">';
+  if (entries.length) {
+    entries.forEach(([cr,cnt]) => {
+      const h  = Math.max(12,(cnt/maxV)*90);
+      const bg = +cr >= 10 ? 'var(--ok)' : 'var(--err)';
+      ch += `<div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;min-width:28px">
+        <div style="font-size:.7rem;color:var(--muted)">${cnt}</div>
+        <div style="width:100%;background:${bg};height:${h}px;border-radius:4px 4px 0 0"></div>
+        <div style="font-size:.7rem;color:var(--muted)">${cr}</div></div>`;
+    });
+  } else {
+    ch += '<div class="empty" style="flex:1"><p>Még nincs rögzített adat.</p></div>';
+  }
+  ch += '</div><div class="tc mt1" style="font-size:.75rem;color:var(--muted)">Vízszintes tengely: kredit pontszám &nbsp;|&nbsp; 🟢 megfelelő (≥10) &nbsp; 🔴 nem megfelelő</div>';
+  document.getElementById('a-chart').innerHTML = ch;
+}
+
+async function renderAPend() {
+  document.getElementById('a-pend-list').innerHTML = `<div class="loading-row">Betöltés...</div>`;
+  const snap = await db.collection('users').where('status','==','pending').get();
+  const users = snap.docs.map(d=>({id:d.id,...d.data()}));
+  const el = document.getElementById('a-pend-list');
+  if (!users.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-ico">✅</div><p>Nincs jóváhagyásra váró regisztráció.</p></div>'; return;
+  }
+  let h = '<div class="tbl-wrap"><table><tr><th>Név</th><th>Email</th><th>Szervezet</th><th>Regisztrált</th><th>Műveletek</th></tr>';
+  users.forEach(u => {
+    h += `<tr>
+      <td><strong>${esc(u.last)} ${esc(u.first)}</strong></td>
+      <td>${esc(u.email)}</td><td>${esc(u.org||'—')}</td>
+      <td>${fmtDate(u.reg)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-ok btn-sm" onclick="approveUser('${u.id}')">✓ Jóváhagyás</button>
+        <button class="btn btn-err btn-sm" style="margin-left:4px" onclick="rejectUser('${u.id}')">✗ Elutasítás</button>
+      </td></tr>`;
+  });
+  el.innerHTML = h + '</table></div>';
+}
+
+async function renderAMembers() {
+  document.getElementById('a-members-list').innerHTML = `<div class="loading-row">Betöltés...</div>`;
+  const [usersSnap, actsSnap] = await Promise.all([
+    db.collection('users').where('role','==','user').get(),
+    db.collection('activities').where('year','==',2027).get()
+  ]);
+  const users = usersSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const acts  = actsSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const el = document.getElementById('a-members-list');
+  if (!users.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-ico">👥</div><p>Még nincs regisztrált tag.</p></div>'; return;
+  }
+  let h = '<div class="tbl-wrap"><table><tr><th>Név</th><th>Email</th><th>Szervezet</th><th>Állapot</th><th>Kredit</th><th>Eredmény</th><th>Műveletek</th></tr>';
+  users.forEach(u => {
+    const rec = acts.find(a => a.uid === u.id);
+    const tot = rec ? rec.total : null;
+    const sb  = u.status==='pending' ? badge('Várakozik','b-warn')
+              : u.status==='approved'? badge('Jóváhagyva','b-ok')
+              :                        badge('Elutasítva','b-err');
+    const rb  = !rec       ? badge('Nincs adat','b-sec')
+              : isPass(rec)? badge(`✓ Megfelelt (${tot})`,'b-ok')
+              :              badge(`✗ Nem felelt meg (${tot})`,'b-err');
+    h += `<tr>
+      <td><strong>${esc(u.last)} ${esc(u.first)}</strong></td>
+      <td>${esc(u.email)}</td><td>${esc(u.org||'—')}</td>
+      <td>${sb}</td>
+      <td style="font-weight:600">${tot!==null?tot:'—'}</td>
+      <td>${rb}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-ghost btn-sm" onclick="openDetail('${u.id}')">👁 Részletek</button>
+        ${u.status==='approved'
+          ? `<button class="btn btn-err btn-sm" style="margin-left:4px" onclick="rejectUser('${u.id}')">Letilt</button>`
+          : `<button class="btn btn-ok btn-sm" style="margin-left:4px" onclick="approveUser('${u.id}')">Jóváhagy</button>`}
+      </td></tr>`;
+  });
+  el.innerHTML = h + '</table></div>';
+}
+
+async function renderAAll() {
+  document.getElementById('a-all-list').innerHTML = `<div class="loading-row">Betöltés...</div>`;
+  const [usersSnap, actsSnap] = await Promise.all([
+    db.collection('users').where('role','==','user').get(),
+    db.collection('activities').where('year','==',2027).get()
+  ]);
+  const users = usersSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const acts  = actsSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const el = document.getElementById('a-all-list');
+  if (!acts.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-ico">📋</div><p>Még nincs rögzített aktivitás.</p></div>'; return;
+  }
+  const cols = ['E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T'];
+  let h = '<div class="tbl-wrap"><table><tr><th>Név</th>';
+  cols.forEach(c => h += `<th>${c}</th>`);
+  h += '<th>Kredit</th><th>Mentve</th></tr>';
+  acts.forEach(a => {
+    const u = users.find(x=>x.id===a.uid);
+    const b = x => x ? '✓' : '—';
+    h += `<tr>
+      <td><strong>${u ? esc(u.last)+' '+esc(u.first) : '—'}</strong></td>
+      <td>${b(a.e)}</td><td>${b(a.f)}</td>
+      <td>${a.g||0}</td><td>${a.h||0}</td><td>${b(a.i)}</td><td>${a.j||0}</td>
+      <td>${a.k||0}</td><td>${a.l||0}</td><td>${a.m||0}</td><td>${a.n||0}</td>
+      <td>${b(a.o)}</td><td>${b(a.p)}</td>
+      <td>${a.q||0}</td><td>${a.r||0}</td><td>${a.s||0}</td><td>${a.t||0}</td>
+      <td><strong>${a.total}</strong></td>
+      <td style="white-space:nowrap">${fmtDate(a.updated)}</td></tr>`;
+  });
+  el.innerHTML = h + '</table></div>';
+}
+
+async function renderAResults() {
+  document.getElementById('a-res-list').innerHTML = `<div class="loading-row">Betöltés...</div>`;
+  const [usersSnap, actsSnap] = await Promise.all([
+    db.collection('users').where('status','==','approved').where('role','==','user').get(),
+    db.collection('activities').where('year','==',2027).get()
+  ]);
+  const users = usersSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const acts  = actsSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const el = document.getElementById('a-res-list');
+  if (!users.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-ico">🏆</div><p>Még nincs jóváhagyott tag.</p></div>'; return;
+  }
+  const rows = users.map(u => {
+    const rec = acts.find(a=>a.uid===u.id);
+    return { u, rec, tot: rec?rec.total:null, notes: rec?rec.notes:'' };
+  }).sort((a,b) => {
+    if (a.tot===null && b.tot===null) return 0;
+    if (a.tot===null) return 1; if (b.tot===null) return -1;
+    return b.tot - a.tot;
+  });
+  let h = '<div class="tbl-wrap"><table><tr><th>#</th><th>Név</th><th>Kredit</th><th>Haladás</th><th>Eredmény</th><th>Megjegyzés</th></tr>';
+  rows.forEach((item,i) => {
+    const {u,rec,tot,notes} = item;
+    const pass = isPass(rec);
+    const pct = tot!==null ? Math.min(100,(tot/10)*100) : 0;
+    const bc  = tot===null ? '#e9ecef' : pass ? 'var(--ok)' : tot>=5 ? 'var(--warn)' : 'var(--err)';
+    const rb  = !rec  ? badge('Nem rögzített','b-sec')
+              : pass  ? `<span class="badge b-ok" style="font-size:.8rem;padding:4px 10px">✓ MEGFELELT</span>`
+              :         `<span class="badge b-err" style="font-size:.8rem;padding:4px 10px">✗ NEM FELELT MEG</span>`;
+    h += `<tr>
+      <td>${i+1}</td>
+      <td><strong>${esc(u.last)} ${esc(u.first)}</strong><br><small>${esc(u.org||'')}</small></td>
+      <td style="font-size:1.2rem;font-weight:700;color:${pass?'var(--ok)':'var(--err)'}">${tot!==null?tot:'—'}</td>
+      <td style="min-width:90px"><div class="prog"><div class="prog-bar" style="width:${pct}%;background:${bc}"></div></div></td>
+      <td>${rb}</td>
+      <td style="font-size:.8rem;color:var(--muted)">${notes?esc(notes):'—'}</td></tr>`;
+  });
+  el.innerHTML = h + '</table></div>';
+}
+
+// ═══════════════════════════════════════════════════════
+//  ADMIN ACTIONS
+// ═══════════════════════════════════════════════════════
+async function approveUser(uid) {
+  await db.collection('users').doc(uid).update({ status: 'approved' });
+  refreshAdmin();
+}
+
+async function rejectUser(uid) {
+  if (!confirm('Biztosan el szeretnéd utasítani / letiltani ezt a felhasználót?')) return;
+  await db.collection('users').doc(uid).update({ status: 'rejected' });
+  refreshAdmin();
+}
+
+function refreshAdmin() {
+  renderAdmin();
+  const active = document.querySelector('[id^="as-"]:not(.dn)');
+  if (!active) return;
+  const s = active.id.replace('as-','');
+  if (s === 'overview')  renderAOverview();
+  if (s === 'pend')      renderAPend();
+  if (s === 'members')   renderAMembers();
+  if (s === 'results')   renderAResults();
+}
+
+async function openDetail(uid) {
+  const [userSnap, actSnap] = await Promise.all([
+    db.collection('users').doc(uid).get(),
+    db.collection('activities').doc(`${uid}_2027`).get()
+  ]);
+  if (!userSnap.exists) return;
+  const u   = { id: uid, ...userSnap.data() };
+  const rec = actSnap.exists ? actSnap.data() : null;
+  document.getElementById('mod-name').textContent = `${u.last} ${u.first}`;
+  const sb = u.status==='approved' ? badge('Jóváhagyva','b-ok') : badge('Várakozik','b-warn');
+  let h = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;font-size:.875rem">
+    <div><strong>Email:</strong> ${esc(u.email)}</div>
+    <div><strong>Szervezet:</strong> ${esc(u.org||'—')}</div>
+    <div><strong>Regisztrált:</strong> ${fmtDate(u.reg)}</div>
+    <div><strong>Állapot:</strong> ${sb}</div></div>`;
+  if (!rec) {
+    h += '<div class="alert alert-warn">Ez a tag még nem rögzített aktivitásokat.</div>';
+  } else {
+    h += `<div style="background:linear-gradient(135deg,var(--primary),var(--primary-l));color:#fff;border-radius:12px;padding:18px;text-align:center;margin-bottom:16px">
+      <div style="font-size:2.4rem;font-weight:700">${rec.total}</div>
+      <div style="opacity:.75;font-size:.85rem">kredit pont</div>
+      <div style="margin-top:8px;font-size:.95rem;font-weight:700">${isPass(rec)?'✓ MEGFELELT':'✗ NEM FELELT MEG'}</div></div>`;
+    h += actTable(rec) + saveInfo(rec);
+  }
+  document.getElementById('mod-body').innerHTML = h;
+  document.getElementById('mod-detail').classList.add('on');
+}
+
+function closeModal() { document.getElementById('mod-detail').classList.remove('on'); }
+
+// ═══════════════════════════════════════════════════════
+//  CONFIG PANEL
+// ═══════════════════════════════════════════════════════
+function loadCfgForm() {
+  const ejs = LS.get('mbf27_ejs') || {};
+  document.getElementById('cfg-ejs-service').value  = ejs.service  || '';
+  document.getElementById('cfg-ejs-template').value = ejs.template || '';
+  document.getElementById('cfg-ejs-pubkey').value   = ejs.pubkey   || '';
+  document.getElementById('cfg-ejs-to').value       = ejs.to       || '';
+}
+
+function saveCfg() {
+  const service  = document.getElementById('cfg-ejs-service').value.trim();
+  const template = document.getElementById('cfg-ejs-template').value.trim();
+  const pubkey   = document.getElementById('cfg-ejs-pubkey').value.trim();
+  const to       = document.getElementById('cfg-ejs-to').value.trim();
+  if (service && template && pubkey) {
+    LS.set('mbf27_ejs', { service, template, pubkey, to });
+    emailjs.init(pubkey);
+    document.getElementById('cfg-alert').innerHTML =
+      '<div class="alert alert-ok">✓ EmailJS beállítások elmentve.</div>';
+    setTimeout(() => { document.getElementById('cfg-alert').innerHTML = ''; }, 3000);
+  } else {
+    document.getElementById('cfg-alert').innerHTML =
+      errHtml('Kérjük, töltsd ki a Service ID, Template ID és Public Key mezőket is!');
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  ACTIVITY TABLE HELPERS
+// ═══════════════════════════════════════════════════════
+function actTable(r) {
+  const rows = [
+    { lbl:'Kötelező adatszolgáltatás',         disp:r.e?'Teljesítve':'Nem', credits:0,              val:r.e },
+    { lbl:'Kötelező publikáció', credits:0, val:r.f,
+      disp: (()=>{
+        let d = r.f ? 'Teljesítve' : 'Nem';
+        if (r.f_link) d += ` <a href="${esc(r.f_link)}" target="_blank" class="pub-link-disp">🔗 Link</a>`;
+        return d;
+      })()
+    },
+    { lbl:'További publikációk', credits:(r.g||0)*2, val:(r.g||0)>0,
+      disp: (()=>{
+        let d = (r.g||0) + ' db';
+        if (r.g_pubs && r.g_pubs.length) {
+          r.g_pubs.forEach(p => {
+            d += `<div style="font-size:.78rem;margin-top:4px;padding:3px 8px;background:#f0f4f8;border-radius:5px">`;
+            if (p.title) d += `<strong>${esc(p.title)}</strong> `;
+            if (p.link)     d += `<a href="${esc(p.link)}" target="_blank" class="pub-link-disp">🔗 Link</a>`;
+            if (p.file_url) d += `<a href="${esc(p.file_url)}" target="_blank" class="pub-link-disp">📎 ${esc(p.file_name||'Fájl')}</a>`;
+            d += '</div>';
+          });
+        }
+        return d;
+      })()
+    },
+    { lbl:'Közgyűlésen részvétel',             disp:r.h+' alkalom',        credits:r.h,             val:r.h>0 },
+    { lbl:'Tisztségviselői pozíció',           disp:r.i?'Igen':'Nem',      credits:r.i?4:0,         val:r.i },
+    { lbl:'Bizottsági tagság',                 disp:r.j+' db',             credits:r.j*3,           val:r.j>0 },
+    { lbl:'Munkacsoport részvétel',            disp:r.k+' db',             credits:r.k*2,           val:r.k>0 },
+    { lbl:'Munkacsoport koordinálás',          disp:r.l+' téma',           credits:r.l*3,           val:r.l>0 },
+    { lbl:'SECUSzerda téma vezető',            disp:r.m+' téma',           credits:r.m*2,           val:r.m>0 },
+    { lbl:'SECUSzerda részvétel',              disp:r.n+' alkalom',        credits:Math.min(r.n,2), val:r.n>0 },
+    { lbl:'MBF Konferencia részvétel',         disp:r.o?'Igen':'Nem',      credits:r.o?2:0,         val:r.o },
+    { lbl:'MBF Konferencián előadás',          disp:r.p?'Igen':'Nem',      credits:r.p?4:0,         val:r.p },
+    { lbl:'Más szakmai konf. előadás',         disp:r.q+' alkalom',        credits:r.q*3,           val:r.q>0 },
+    { lbl:'Más konf. részvétel (jelentéssel)', disp:r.r+' alkalom',        credits:r.r*2,           val:r.r>0 },
+    { lbl:'Egyéni vállalások',                 disp:r.s+' kredit',         credits:r.s,             val:r.s>0 },
+    { lbl:'CSR tevékenység MBF nevében',       disp:r.t+' esemény',        credits:r.t*2,           val:r.t>0 },
+  ];
+  const vis = rows.filter(x => x.credits > 0 || x.val);
+  if (!vis.length) return '<p style="color:var(--muted);font-size:.875rem">Nincs rögzített aktivitás.</p>';
+  let h = '<div class="tbl-wrap"><table><tr><th>Aktivitás</th><th>Érték</th><th>Kredit</th></tr>';
+  vis.forEach(x => h += `<tr><td>${x.lbl}</td><td>${x.disp}</td><td><strong>${x.credits}</strong></td></tr>`);
+  const tot = rows.reduce((s,x) => s+x.credits, 0);
+  h += `<tr style="background:#f0f4f8"><td colspan="2"><strong>Összesen</strong></td><td><strong>${tot}</strong></td></tr>`;
+  h += '</table></div>';
+  if (r.notes) h += `<div class="mt2" style="padding:9px 12px;background:#f8f9fa;border-radius:8px;font-size:.85rem"><strong>Megjegyzés:</strong> ${esc(r.notes)}</div>`;
+  return h;
+}
+
+function saveInfo(r) {
+  return `<div class="mt1" style="font-size:.75rem;color:var(--muted)">Utoljára mentve: ${fmtDate(r.updated)}</div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════════
+function v(id)        { return document.getElementById(id).value; }
+function num(id)      { return parseInt(document.getElementById(id).value) || 0; }
+function chk(id)      { return document.getElementById(id).checked; }
+function setNum(id,n) { document.getElementById(id).value = n; }
+function setChk(id,b) { document.getElementById(id).checked = !!b; }
+function badge(t,cls) { return `<span class="badge ${cls}">${t}</span>`; }
+function errHtml(msg) { return `<div class="alert alert-err">${msg}</div>`; }
+function esc(s)       { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtDate(ts) {
+  if (!ts) return '—';
+  const d = ts.toDate ? ts.toDate() : new Date(ts);
+  return d.toLocaleString('hu-HU',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+}
+function setLoading(on, msg) {
+  document.getElementById('gloader').classList.toggle('on', on);
+  if (msg) document.getElementById('gloader-msg').textContent = msg;
+}
+function setBtn(id, disabled, txt) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.disabled = disabled;
+  el.textContent = txt;
+}
+function fbErr(e) {
+  const m = { 'auth/user-not-found':'Nem található felhasználó ezzel az email címmel.',
+    'auth/wrong-password':'Hibás jelszó.', 'auth/invalid-credential':'Hibás email cím vagy jelszó.',
+    'auth/email-already-in-use':'Ez az email cím már regisztrálva van.',
+    'auth/weak-password':'Túl gyenge jelszó (minimum 6 karakter).',
+    'auth/invalid-email':'Érvénytelen email cím.',
+    'auth/too-many-requests':'Túl sok próbálkozás. Kérjük, várjon egy kicsit.',
+    'auth/network-request-failed':'Hálózati hiba. Ellenőrizd az internetkapcsolatot.' };
+  return m[e.code] || ('Hiba: ' + (e.message || e.code));
+}
+
+// ═══════════════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  // Use embedded config first (for hosted/GitHub Pages deployment)
+  const cfg = EMBEDDED_CONFIG || LS.get('mbf27_fbcfg');
+  if (EMBEDDED_ADMIN_EMAIL) LS.set('mbf27_admin_email', EMBEDDED_ADMIN_EMAIL);
+  if (cfg) {
+    try { initFB(cfg); }
+    catch(e) { LS.remove('mbf27_fbcfg'); showPg('setup'); }
+  } else {
+    showPg('setup');
+  }
+
+  document.getElementById('mod-detail').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+});
+</script>
+</body>
+</html>
